@@ -280,7 +280,7 @@ function PersistedLayers({ quadras, onSelect, layers }: { quadras: Quadra[]; onS
     const atualizarRotulos = () => {
       labels.clearLayers()
       quadras.forEach((quadra) => {
-        if (!quadra.geometria) return
+        if (!quadra.geometria || quadra.situacao === 'pendente') return
         const label = criarIdentificacaoQuadra(map, quadra.geometria, quadra.codigo, quadra.situacao, CORES[quadra.situacao], true, quadra.situacao === 'concluida' ? quadra.updatedAt : null)
         if (label) labels.addLayer(label)
       })
