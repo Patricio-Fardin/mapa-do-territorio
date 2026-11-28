@@ -1449,7 +1449,7 @@ function MapPage() {
     const map = mapRef.current
     if (locationModeRef.current === 'paused') {
       firstLocationFix.current = false
-      setLocationMessage('Acompanhamento pausado. Toque na mira para recentralizar.')
+      setLocationMessage('')
       return
     }
     if (locationModeRef.current !== 'following' || !map) return
@@ -1482,7 +1482,7 @@ function MapPage() {
     if (locationModeRef.current !== 'following') return
     locationModeRef.current = 'paused'
     setLocationMode('paused')
-    setLocationMessage('Acompanhamento pausado. Toque na mira para recentralizar.')
+    setLocationMessage('')
   }, [])
 
   const centralizarNoMeuLocal = useCallback(() => {
