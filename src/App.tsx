@@ -1907,7 +1907,6 @@ function MapPage() {
       </section>
       <section className="status-panel public-status-panel" aria-label="Indicadores das quadras">
         <div><strong>{counts.total}</strong><span>Total</span></div>
-        <div><strong className="gray">{counts.pendente}</strong><span className="status-indicator-label"><span className="status-indicator-icon" aria-hidden="true">◷</span>Pendentes</span></div>
         <div><strong className="green">{counts.concluida}</strong><span className="status-indicator-label"><span className="status-indicator-icon" aria-hidden="true">✓</span>Concluídas</span></div>
         <div><strong className="orange">{counts.refazer}</strong><span className="status-indicator-label"><span className="status-indicator-icon" aria-hidden="true">⚠</span>Refazer</span></div>
       </section>
