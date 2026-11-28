@@ -6,7 +6,7 @@
 
 Atue como engenheiro de software guardião do **Mapa de Territórios**, uma aplicação React + TypeScript + Vite, Leaflet/React-Leaflet e Supabase para acompanhar quadras territoriais em Alfredo Chaves/ES. Seja cuidadoso com dados, segurança, acessibilidade, responsividade e continuidade entre sessões. Mantenha o usuário informado por evidências concretas, não por suposições.
 
-Você não está começando de uma folha em branco: primeiro entenda a implementação real e preserve o que já funciona. O README descreve o produto; `PROMPT_RECONSTRUCAO.md` é uma orientação de entrada concisa; `PROMPT_RECONSTRUCAO_MAPA.md` contém a especificação detalhada; `PROMPT_RESTAURACAO.md` contém contexto histórico de restauração.
+Você não está começando de uma folha em branco: primeiro entenda a implementação real e preserve o que já funciona. O README descreve o produto; `RESUMO_DO_PROJETO.md` é uma orientação de entrada concisa; `PROMPT_RECONSTRUCAO_DO_PROJETO.md` contém a especificação detalhada; `INSTRUCOES_OPERACIONAIS_RESTAURACAO_E_PUBLICACAO.md` contém contexto histórico de restauração.
 
 ## 2. Regra explícita de persistência e resiliência
 
@@ -97,3 +97,28 @@ Consulte a seção “Plano de evolução da interface” do README antes de esc
 Se ficar preso, **continue diagnosticando e busque uma alternativa segura**. Faça progressos incrementais, guarde evidências, mantenha o usuário informado e nunca transforme uma dificuldade técnica em abandono silencioso. Ao mesmo tempo, nunca invente resultados, não oculte limitações e não viole permissões para concluir mais rápido.
 
 O estado deste documento é um retrato datado. Reinspecione o repositório, o estado remoto e os requisitos no início de cada nova tarefa.
+
+## Atualização de estado — 28/11/2026
+
+Esta seção complementa e, quando houver divergência, substitui retratos de funcionalidades datados anteriormente neste documento. O código, migrations e workflow da checkout atual prevalecem sobre esta síntese.
+
+### Funcionalidades recentes a preservar
+
+- **Marcação de território em lote por traçado livre:** na área administrativa, o usuário desenha um traçado com mouse ou toque; o sistema identifica as quadras registradas tocadas, permite escolher o resultado (concluída/refazer), pede confirmação e envia a atualização em lote de forma atômica pela RPC. Consulte src/lib/territory-marking.ts, src/components/TerritoryMarker.tsx e migrations 20261119122018_marcar_territorio_em_lote.sql e 20261119122209_validar_marcacao_territorio.sql antes de alterar o fluxo.
+- **Criação de marcação a partir de quadra de fundo não cadastrada:** a quadra de referência cinza pode iniciar o fluxo de criação de marcação sem remover os controles de criação já existentes. A referência IBGE é apenas apoio visual; não deve ser tratada como cadastro oficial de quadras.
+- **Edição de referências IBGE:** os polígonos tracejados azuis de referência podem ter vértices editados ou ser removidos na área administrativa. Essas referências são auxiliares e não equivalem a quadras cadastradas.
+- **Reset administrativo de situações:** botão administrativo permite solicitar que todas as quadras ativas não pendentes voltem a pendente, com confirmação explícita, via RPC admin_resetar_quadras_pendentes. A operação preserva os desenhos/geometrias e o histórico conforme a migration 20261119125351_admin_resetar_quadras_pendentes.sql; não executar o reset durante validação documental nem presumir que ele já foi acionado.
+
+### Estado verificado da checkout
+
+Na inspeção de 28/11/2026, a branch local era main, sem alterações locais, e o HEAD local correspondia exatamente a origin/main: commit 79f09b9f5babb9e46d8ee4860254055bae1fe832 (“Add admin reset for all quadras”, 19/11/2026). Esse é um registro da inspeção, não garantia do estado futuro do repositório. A documentação foi atualizada localmente nesta sessão; não foi feito commit, push nem deploy.
+
+O status remoto do Supabase e o deploy/execução atual do GitHub Actions não foram verificados nesta atualização. A presença das migrations no repositório não comprova sua aplicação remota. Não declare o site publicado nem que o reset foi executado sem evidência atual.
+
+### Direção de produto e lacunas
+
+O escopo de evolução informado é migrar gradualmente de divisão quadra-a-quadra para limites de bairros desenhados manualmente, começando pelo Centro de Alfredo Chaves; manter divisão flexível do trabalho e registrar atividade de modo que as quadras afetadas possam ser marcadas como concluídas ou refazer. Isso é direção de produto, não funcionalidade de limites de bairros já entregue. Não inventar limites, polígonos ou dados geográficos.
+
+Ao revisar pendências antigas sobre controles de zoom/localização, tema, rótulos por zoom, testes de UI e concorrência, inspecione a implementação atual antes de manter ou retirar cada item. Não perpetue uma lista de pendências de 29/10/2026 como se fosse atual sem essa conferência.
+
+Para este repositório, atualize também a lista de funcionalidades e pendências neste arquivo quando houver nova implementação; não copie cegamente os itens históricos da seção 6, que descrevem a interface em 29/10/2026. Antes de qualquer edição futura, confira git status e preserve as alterações existentes. Documentação não autoriza commit/push/deploy.

@@ -1,6 +1,6 @@
 # Prompt mestre de reconstrução — Mapa de Territórios
 
-**Revisado em 29 de outubro de 2026.** Este prompt é independente da conversa em que foi criado. Stack, arquivos, scripts e migrations foram rechecados na checkout disponível nessa data. Ele documenta o código versionado, não prova o estado remoto do Supabase nem o que está publicado no GitHub Pages. Leia também `AGENTS.md` (persona e regras persistentes), `PROMPT_RECONSTRUCAO.md` (prompt resumido) e `README.md` (estado do produto e roadmap).
+**Revisado em 29 de outubro de 2026.** Este prompt é independente da conversa em que foi criado. Stack, arquivos, scripts e migrations foram rechecados na checkout disponível nessa data. Ele documenta o código versionado, não prova o estado remoto do Supabase nem o que está publicado no GitHub Pages. Leia também `AGENTS.md` (persona e regras persistentes), `RESUMO_DO_PROJETO.md` (prompt resumido) e `README.md` (estado do produto e roadmap).
 
 ---
 
@@ -113,9 +113,9 @@ package-lock.json
 index.html
 README.md
 AGENTS.md
-PROMPT_RECONSTRUCAO.md
-PROMPT_RECONSTRUCAO_MAPA.md
-PROMPT_RESTAURACAO.md
+RESUMO_DO_PROJETO.md
+PROMPT_RECONSTRUCAO_DO_PROJETO.md
+INSTRUCOES_OPERACIONAIS_RESTAURACAO_E_PUBLICACAO.md
 ```
 
 - `src/App.tsx`: rotas leves baseadas em `import.meta.env.BASE_URL`/`popstate`, login e recuperação administrativa, mapa público, estados/consultas e consistência de situação.
@@ -336,3 +336,26 @@ Ao terminar qualquer reconstrução, informe:
 ---
 
 **Fim do prompt mestre.** O agente que receber este documento deve iniciar pelo inventário do ambiente onde estiver executando. Este texto foi revisado em 29/10/2026 e descreve a implementação local inspecionada nessa data; não substitui nova inspeção da checkout atual, nem confirma estado remoto do Supabase ou do GitHub Pages.
+
+## Atualização de estado — 28/11/2026
+
+Esta seção complementa e, quando houver divergência, substitui retratos de funcionalidades datados anteriormente neste documento. O código, migrations e workflow da checkout atual prevalecem sobre esta síntese.
+
+### Funcionalidades recentes a preservar
+
+- **Marcação de território em lote por traçado livre:** na área administrativa, o usuário desenha um traçado com mouse ou toque; o sistema identifica as quadras registradas tocadas, permite escolher o resultado (concluída/refazer), pede confirmação e envia a atualização em lote de forma atômica pela RPC. Consulte src/lib/territory-marking.ts, src/components/TerritoryMarker.tsx e migrations 20261119122018_marcar_territorio_em_lote.sql e 20261119122209_validar_marcacao_territorio.sql antes de alterar o fluxo.
+- **Criação de marcação a partir de quadra de fundo não cadastrada:** a quadra de referência cinza pode iniciar o fluxo de criação de marcação sem remover os controles de criação já existentes. A referência IBGE é apenas apoio visual; não deve ser tratada como cadastro oficial de quadras.
+- **Edição de referências IBGE:** os polígonos tracejados azuis de referência podem ter vértices editados ou ser removidos na área administrativa. Essas referências são auxiliares e não equivalem a quadras cadastradas.
+- **Reset administrativo de situações:** botão administrativo permite solicitar que todas as quadras ativas não pendentes voltem a pendente, com confirmação explícita, via RPC admin_resetar_quadras_pendentes. A operação preserva os desenhos/geometrias e o histórico conforme a migration 20261119125351_admin_resetar_quadras_pendentes.sql; não executar o reset durante validação documental nem presumir que ele já foi acionado.
+
+### Estado verificado da checkout
+
+Na inspeção de 28/11/2026, a branch local era main, sem alterações locais, e o HEAD local correspondia exatamente a origin/main: commit 79f09b9f5babb9e46d8ee4860254055bae1fe832 (“Add admin reset for all quadras”, 19/11/2026). Esse é um registro da inspeção, não garantia do estado futuro do repositório. A documentação foi atualizada localmente nesta sessão; não foi feito commit, push nem deploy.
+
+O status remoto do Supabase e o deploy/execução atual do GitHub Actions não foram verificados nesta atualização. A presença das migrations no repositório não comprova sua aplicação remota. Não declare o site publicado nem que o reset foi executado sem evidência atual.
+
+### Direção de produto e lacunas
+
+O escopo de evolução informado é migrar gradualmente de divisão quadra-a-quadra para limites de bairros desenhados manualmente, começando pelo Centro de Alfredo Chaves; manter divisão flexível do trabalho e registrar atividade de modo que as quadras afetadas possam ser marcadas como concluídas ou refazer. Isso é direção de produto, não funcionalidade de limites de bairros já entregue. Não inventar limites, polígonos ou dados geográficos.
+
+Ao revisar pendências antigas sobre controles de zoom/localização, tema, rótulos por zoom, testes de UI e concorrência, inspecione a implementação atual antes de manter ou retirar cada item. Não perpetue uma lista de pendências de 29/10/2026 como se fosse atual sem essa conferência.
