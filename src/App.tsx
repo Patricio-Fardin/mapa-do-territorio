@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Highlighter, LocateFixed, RotateCcw, Scan, X } from 'lucide-react'
+import { CalendarClock, Check, Highlighter, LocateFixed, RotateCcw, Scan, X } from 'lucide-react'
 import { AttributionControl, MapContainer, TileLayer, useMap } from 'react-leaflet'
 import L, { type Layer } from 'leaflet'
 import AdminMap from './components/AdminMap'
@@ -19,6 +19,7 @@ import './App.css'
 
 type Situacao = SituacaoQuadra
 type Quadra = { id: string; codigo: string; situacao: Situacao; versao: number; updatedAt: string | null; geometria?: GeoJSON.Geometry }
+type RegistroConclusao = { codigo: string; concluida_em: string }
 const CORES: Record<Situacao, string> = { pendente: '#78858a', concluida: '#27ae60', refazer: '#e67e22' }
 const NOMES: Record<Situacao, string> = { pendente: 'Pendente', concluida: 'Concluída', refazer: 'Refazer' }
 const centro: [number, number] = [-20.6353, -40.7498]
@@ -870,6 +871,10 @@ function MapPage() {
   const [persistenciaInicial] = useState(lerGravacaoPersistida)
   const [quadras, setQuadras] = useState<Quadra[]>([])
   const [quadrasCarregadas, setQuadrasCarregadas] = useState(false)
+  const [historicoAberto, setHistoricoAberto] = useState(false)
+  const [historicoRegistros, setHistoricoRegistros] = useState<RegistroConclusao[]>([])
+  const [historicoCarregando, setHistoricoCarregando] = useState(false)
+  const [historicoErro, setHistoricoErro] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
   const [marcacaoSituacao, setMarcacaoSituacao] = useState<Extract<Situacao, 'concluida' | 'refazer'> | null>(null)
   const [marcacaoPainelAberto, setMarcacaoPainelAberto] = useState(false)
@@ -895,6 +900,42 @@ function MapPage() {
     typeof navigator !== 'undefined' && Boolean(navigator.locks?.request),
   )
   const [statusFeedbackQuadraId, setStatusFeedbackQuadraId] = useState<string | null>(null)
+  const abrirHistorico = async () => {
+    setHistoricoAberto(true)
+    if (!client) {
+      setHistoricoErro('O serviço de dados não está disponível.')
+      return
+    }
+    setHistoricoCarregando(true)
+    setHistoricoErro('')
+    try {
+      const { data, error } = await client.rpc('consultar_historico_conclusoes')
+      if (error) {
+        setHistoricoErro('Não foi possível carregar o histórico de conclusões.')
+        setHistoricoRegistros([])
+      } else {
+        setHistoricoRegistros((data ?? []) as RegistroConclusao[])
+      }
+    } catch {
+      setHistoricoErro('Não foi possível carregar o histórico de conclusões.')
+      setHistoricoRegistros([])
+    } finally {
+      setHistoricoCarregando(false)
+    }
+  }
+  const historicoAgrupado = useMemo(() => {
+    const agrupado = new Map<string, string[]>()
+    historicoRegistros.forEach((registro) => {
+      const datas = agrupado.get(registro.codigo) ?? []
+      datas.push(registro.concluida_em)
+      agrupado.set(registro.codigo, datas)
+    })
+    return Array.from(agrupado, ([codigo, datas]) => ({ codigo, datas }))
+      .sort((a, b) => a.codigo.localeCompare(b.codigo, 'pt-BR', { numeric: true }))
+  }, [historicoRegistros])
+  const formatarDataConclusao = (valor: string) => new Intl.DateTimeFormat('pt-BR', {
+    dateStyle: 'short',
+  }).format(new Date(valor))
   useEffect(() => {
     if (!statusFeedback) return
     const timeout = window.setTimeout(() => {
@@ -1852,6 +1893,15 @@ function MapPage() {
         <div className="map-navigation-controls" role="group" aria-label="Controles do mapa">
           <button
             type="button"
+            className="map-navigation-button map-history-button"
+            onClick={() => void abrirHistorico()}
+            aria-label="Abrir histórico de conclusões"
+            title="Histórico de conclusões"
+          >
+            <CalendarClock size={22} strokeWidth={1.8} aria-hidden="true" focusable="false" />
+          </button>
+          <button
+            type="button"
             className="map-navigation-button map-location-button"
             onClick={centralizarNoMeuLocal}
             aria-label={locationMode === 'paused' ? 'Retomar acompanhamento da localização' : 'Centralizar no meu local'}
@@ -1864,6 +1914,42 @@ function MapPage() {
             <Scan size={24} strokeWidth={1.8} aria-hidden="true" focusable="false" />
           </button>
         </div>
+        {historicoAberto && (
+          <aside className="completion-history-panel" aria-labelledby="completion-history-title">
+            <div className="completion-history-heading">
+              <div>
+                <h2 id="completion-history-title">Histórico de conclusões</h2>
+                <p>Datas em que cada quadra foi marcada como concluída.</p>
+              </div>
+              <button type="button" onClick={() => setHistoricoAberto(false)} aria-label="Fechar histórico"><X size={18} /></button>
+            </div>
+            {historicoCarregando ? (
+              <p role="status">Carregando histórico…</p>
+            ) : historicoErro ? (
+              <p role="alert">{historicoErro}</p>
+            ) : historicoAgrupado.length === 0 ? (
+              <p>Nenhuma conclusão registrada.</p>
+            ) : (
+              <div className="completion-history-table-wrap">
+                <table className="completion-history-table">
+                  <thead><tr><th scope="col">Quadra</th><th scope="col">Datas de conclusão</th></tr></thead>
+                  <tbody>
+                    {historicoAgrupado.map(({ codigo, datas }) => (
+                      <tr key={codigo}>
+                        <th scope="row">{codigo}</th>
+                        <td>{datas.map((data, index) => (
+                          <span className="completion-history-date" key={`${codigo}-${data}-${index}`}>
+                            {index > 0 ? ' · ' : ''}{formatarDataConclusao(data)}
+                          </span>
+                        ))}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </aside>
+        )}
         <div className="territory-marking-panel" aria-live="polite">
           {!marcacaoPainelAberto ? (
             <button type="button" className="territory-marking-toggle" onClick={() => setMarcacaoPainelAberto(true)} disabled={!podeAlterar}>

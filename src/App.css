@@ -57,6 +57,36 @@ button:hover { border-color: #287f73; }
   .map-navigation-button:hover { transform: translateY(-1px); border-color: #8aadaf; background: #fff; box-shadow: 0 5px 16px rgb(25 50 56 / 24%); }
 }
 .restore-map-view { margin: 0; }
+.map-history-button { margin: 0; }
+.completion-history-panel {
+  position: absolute;
+  z-index: 920;
+  top: calc(max(.6rem, env(safe-area-inset-top)) + 4.1rem);
+  display: grid;
+  gap: .75rem;
+  left: max(.6rem, env(safe-area-inset-left));
+  right: calc(max(.6rem, env(safe-area-inset-right)) + 3.5rem);
+  max-height: min(68vh, 620px);
+  padding: 1rem;
+  overflow: hidden;
+  border: 1px solid #d5e1e3;
+  border-radius: .85rem;
+  background: rgb(255 255 255 / 97%);
+  color: #193238;
+  box-shadow: 0 8px 28px rgb(25 50 56 / 22%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.completion-history-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+.completion-history-heading h2 { margin: 0; color: #173d43; font-size: 1.05rem; }
+.completion-history-heading p { margin: .25rem 0 0; color: #60757a; font-size: .8rem; line-height: 1.35; }
+.completion-history-heading > button { display: grid; flex: 0 0 auto; width: 36px; height: 36px; place-items: center; padding: .35rem; }
+.completion-history-table-wrap { overflow: auto; overscroll-behavior: contain; }
+.completion-history-table { width: 100%; border-collapse: collapse; font-size: .82rem; text-align: left; }
+.completion-history-table th, .completion-history-table td { padding: .6rem .5rem; border-bottom: 1px solid #e3ebec; vertical-align: top; }
+.completion-history-table thead th { position: sticky; top: 0; background: #f2f7f7; color: #38565b; font-size: .75rem; }
+.completion-history-table tbody th { min-width: 90px; color: #24474d; white-space: nowrap; }
+.completion-history-date { display: inline-block; margin: 0 .15rem .2rem 0; white-space: nowrap; }
 .connection-notice { position: absolute; z-index: 850; top: calc(max(.6rem, env(safe-area-inset-top)) + 10.3rem); left: max(.6rem, env(safe-area-inset-left)); right: max(.6rem, env(safe-area-inset-right)); display: flex; align-items: center; justify-content: center; gap: .75rem; margin: 0; padding: .65rem 3rem .65rem .85rem; border: 1px solid #e8d28e; border-radius: .75rem; background: rgb(255 243 205 / 94%); color: #856404; box-shadow: 0 4px 16px rgb(25 50 56 / 14%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: .88rem; line-height: 1.35; }
 .connection-notice--offline { background: #fff3cd; color: #856404; }
 .connection-notice p { margin: 0; }
