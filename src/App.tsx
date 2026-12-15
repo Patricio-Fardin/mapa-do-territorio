@@ -380,6 +380,16 @@ function MapReference({
   return null
 }
 
+function MapHistoryDismiss({ enabled, onDismiss }: { enabled: boolean; onDismiss: () => void }) {
+  const map = useMap()
+  useEffect(() => {
+    if (!enabled || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    map.on('click', onDismiss)
+    return () => { map.off('click', onDismiss) }
+  }, [map, enabled, onDismiss])
+  return null
+}
+
 type LocationMode = 'inactive' | 'following' | 'paused'
 
 type ResultadoAutorizacao = { autorizado: true } | { autorizado: false; mensagem: string }
@@ -1887,6 +1897,7 @@ function MapPage() {
             onLocationError={tratarErroLocalizacao}
             onUserDragStart={pausarAcompanhamentoManual}
           />
+          <MapHistoryDismiss enabled={historicoAberto} onDismiss={() => setHistoricoAberto(false)} />
           <AttributionControl position="bottomleft" />
           <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           <PersistedLayers quadras={quadras} onSelect={select} layers={layers} />
