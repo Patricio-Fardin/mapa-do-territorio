@@ -1944,9 +1944,9 @@ function MapPage() {
                     {historicoAgrupado.map(({ codigo, datas }) => (
                       <tr key={codigo}>
                         <th scope="row">{codigo}</th>
-                        <td>{datas.map((data, index) => (
-                          <span className="completion-history-date" key={`${codigo}-${data}-${index}`}>
-                            {index > 0 ? ' · ' : ''}{formatarDataConclusao(data)}
+                        <td>{datas.map((data) => (
+                          <span className="completion-history-date" key={`${codigo}-${data}`}>
+                            {formatarDataConclusao(data)}
                           </span>
                         ))}</td>
                       </tr>
