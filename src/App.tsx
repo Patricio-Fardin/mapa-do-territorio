@@ -925,7 +925,14 @@ function MapPage() {
   }
   const historicoAgrupado = useMemo(() => {
     const agrupado = new Map<string, string[]>()
+    const diasPorQuadra = new Map<string, Set<string>>()
     historicoRegistros.forEach((registro) => {
+      const data = new Date(registro.concluida_em)
+      const chaveDia = `${data.getFullYear()}-${data.getMonth()}-${data.getDate()}`
+      const dias = diasPorQuadra.get(registro.codigo) ?? new Set<string>()
+      if (dias.has(chaveDia)) return
+      dias.add(chaveDia)
+      diasPorQuadra.set(registro.codigo, dias)
       const datas = agrupado.get(registro.codigo) ?? []
       datas.push(registro.concluida_em)
       agrupado.set(registro.codigo, datas)
