@@ -63,6 +63,8 @@ button:hover { border-color: #287f73; }
   z-index: 920;
   top: calc(max(.6rem, env(safe-area-inset-top)) + 4.1rem);
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
   gap: .75rem;
   left: max(.6rem, env(safe-area-inset-left));
   right: calc(max(.6rem, env(safe-area-inset-right)) + 3.5rem);
@@ -81,7 +83,12 @@ button:hover { border-color: #287f73; }
 .completion-history-heading h2 { margin: 0; color: #173d43; font-size: 1.05rem; }
 .completion-history-heading p { margin: .25rem 0 0; color: #60757a; font-size: .8rem; line-height: 1.35; }
 .completion-history-heading > button { display: grid; flex: 0 0 auto; width: 36px; height: 36px; place-items: center; padding: .35rem; }
-.completion-history-table-wrap { overflow: auto; overscroll-behavior: contain; }
+.completion-history-table-wrap {
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .completion-history-table { width: 100%; border-collapse: collapse; font-size: .82rem; text-align: left; }
 .completion-history-table th, .completion-history-table td { padding: .6rem .5rem; border-bottom: 1px solid #e3ebec; vertical-align: top; }
 .completion-history-table thead th { position: sticky; top: 0; background: #f2f7f7; color: #38565b; font-size: .75rem; }
